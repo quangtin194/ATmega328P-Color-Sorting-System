@@ -37,8 +37,12 @@ set(F_CPU 16000000UL)
 
 add_executable(${PROJECT_NAME}.elf
     src/main.c
+    src/driver/button.c
+    
 )
-
+target_include_directories(ATmega328P.elf PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/inc
+)
 # ============================================================
 # Compiler Options
 # ============================================================
