@@ -37,9 +37,12 @@ set(F_CPU 16000000UL)
 
 add_executable(${PROJECT_NAME}.elf
     src/main.c
+    src/hal/i2c.c
     src/driver/button.c
     src/driver/servo.c
     src/driver/mortor.c
+    src/driver/ir_sensor.c
+    src/driver/lcd.c
 )
 target_include_directories(ATmega328P.elf PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/inc

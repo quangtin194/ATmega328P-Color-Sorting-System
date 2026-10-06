@@ -2,8 +2,10 @@
 
 int main(void)
 {
-    Motor_init();
-    Motor_start();
+    LCD_init();
+    LCD_clear();
+    LCD_set_cursor(2, 8);
+    LCD_print("Hello, World!");
     while (1)
     {
         for (uint8_t i = 0; i < 256; i++) {
