@@ -40,6 +40,7 @@ add_executable(${PROJECT_NAME}.elf
     src/driver/button.c
     src/driver/servo.c
     src/driver/mortor.c
+    src/driver/ir_sensor.c
 )
 target_include_directories(ATmega328P.elf PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/inc
