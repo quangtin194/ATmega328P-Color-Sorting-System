@@ -3,6 +3,8 @@
 
 // === Lib & defines ===
 #include "driver/button.h"
+#include "driver/servo.h"
+#include "driver/mortor.h"
 
 // === Variables ====
 

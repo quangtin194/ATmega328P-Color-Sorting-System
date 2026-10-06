@@ -21,6 +21,4 @@ void Button_mode_enable(void);
 void Button_mode_disable(void);
 void Button_UorD(void);
 
-void Button_Blink(void);
-
 #endif
