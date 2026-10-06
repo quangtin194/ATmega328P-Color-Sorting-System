@@ -5,6 +5,8 @@
 #include "driver/button.h"
 #include "driver/servo.h"
 #include "driver/mortor.h"
+#include "driver/ir_sensor.h"
+#include "driver/lcd.h"
 
 // === Variables ====
 
