@@ -31,10 +31,3 @@ void Button_mode_disable(void) {
 void Button_UorD(void) {
 
 }
-
-void Button_Blink(void) {
-    PORTB |= (1 << PB5);
-    _delay_ms(100);
-    PORTB &= ~(1 << PB5);
-    _delay_ms(100);
-}

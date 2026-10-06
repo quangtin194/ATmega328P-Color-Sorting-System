@@ -155,9 +155,28 @@ if "%MODE%"=="2" (
     )
 
     echo.
+    echo [OK] Flash successful.
+    echo.
     echo ============================================
-    echo       FLASH SUCCESSFUL
+    echo       SETTING CLOCK FUSE BITS
     echo ============================================
+    echo.
+    echo External 16 MHz crystal:
+    echo CKDIV8=1, CKOUT=1, SUT=11, CKSEL=1111
+    echo Low Fuse = 0xFF
+    echo.
+
+    "%AVRDUDE%" -c arduino -p m328p -P %COM_PORT% -b 19200 -U lfuse:w:0xFF:m
+
+    if errorlevel 1 (
+        echo.
+        echo [ERROR] Fuse programming failed.
+        pause
+        exit /b 1
+    )
+
+    echo.
+    echo [OK] Fuse programming successful.
     echo.
 
     pause
@@ -188,9 +207,28 @@ if "%MODE%"=="3" (
     )
 
     echo.
+    echo [OK] Flash successful.
+    echo.
     echo ============================================
-    echo       FLASH SUCCESSFUL
+    echo       SETTING CLOCK FUSE BITS
     echo ============================================
+    echo.
+    echo External 16 MHz crystal:
+    echo CKDIV8=1, CKOUT=1, SUT=11, CKSEL=1111
+    echo Low Fuse = 0xFF
+    echo.
+
+    "%AVRDUDE%" -c usbasp -p m328p -U lfuse:w:0xFF:m
+
+    if errorlevel 1 (
+        echo.
+        echo [ERROR] Fuse programming failed.
+        pause
+        exit /b 1
+    )
+
+    echo.
+    echo [OK] Fuse programming successful.
     echo.
 
     pause
@@ -201,4 +239,3 @@ echo.
 echo [ERROR] Invalid option.
 pause
 exit /b 1
-
