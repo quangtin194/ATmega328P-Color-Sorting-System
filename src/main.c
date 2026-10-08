@@ -1,21 +1,19 @@
 #include "config.h"
 
-int main(void)
-{
+int main (void) {
+    // SETUP
+    Button_init();
+    ColorSensor_init();
+    IR_sensor_init();
     LCD_init();
-    LCD_clear();
-    LCD_set_cursor(2, 8);
-    LCD_print("Hello, World!");
+    Motor_init();
+    Servo_init();
+
+    // SUPER LOOP
     while (1)
     {
-        for (uint8_t i = 0; i < 256; i++) {
-            Motor_set_speed(i);
-            // _delay_ms(10);
-
-        }
-        Motor_stop();
-        _delay_ms(1000);
-        Motor_start();
-        
+        /* code */
     }
+    
+    return 0;
 }

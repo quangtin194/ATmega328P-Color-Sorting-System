@@ -42,6 +42,7 @@ add_executable(${PROJECT_NAME}.elf
     src/driver/servo.c
     src/driver/mortor.c
     src/driver/ir_sensor.c
+    src/driver/color_sensor.c
     src/driver/lcd.c
 )
 target_include_directories(ATmega328P.elf PRIVATE

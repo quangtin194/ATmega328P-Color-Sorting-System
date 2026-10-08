@@ -13,5 +13,12 @@ uint8_t I2C_receive(uint8_t *data, uint8_t length);
 
 uint8_t I2C_write(uint8_t address, uint8_t *data, uint8_t length);
 uint8_t I2C_read(uint8_t address, uint8_t *data, uint8_t length);
+uint8_t I2C_write_read(
+    uint8_t address,
+    uint8_t *write_data,
+    uint8_t write_length,
+    uint8_t *read_data,
+    uint8_t read_length
+);
 
 #endif

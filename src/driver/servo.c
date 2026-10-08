@@ -26,13 +26,13 @@ void Servo_stop(void) {
 }
 
 void Servo_set_angle_A(uint8_t angle) {
-    uint8_t compare_count = (uint8_t)((angle*250)/90 + 250 - 1);
+    uint16_t compare_count = (uint16_t)((angle*250)/90 + 250 - 1);
     OCR1AL = compare_count & 0xFF;
     OCR1AH = (compare_count >> 8) & 0xFF;
 }
 
 void Servo_set_angle_B(uint8_t angle) {
-    uint8_t compare_count = (uint8_t)((angle*250)/90 + 250 - 1);
+    uint16_t compare_count = (uint16_t)((angle*250)/90 + 250 - 1);
     OCR1BL = compare_count & 0xFF;
     OCR1BH = (compare_count >> 8) & 0xFF;
 }

@@ -6,7 +6,9 @@
 #include "driver/servo.h"
 #include "driver/mortor.h"
 #include "driver/ir_sensor.h"
+#include "driver/color_sensor.h"
 #include "driver/lcd.h"
+#include <stdio.h>
 
 // === Variables ====
 

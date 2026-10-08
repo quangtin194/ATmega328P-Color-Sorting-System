@@ -160,3 +160,75 @@ uint8_t I2C_read(uint8_t address, uint8_t *data, uint8_t length) {
 
     return 1;
 }
+
+uint8_t I2C_write_read(
+    uint8_t address,
+    uint8_t *write_data,
+    uint8_t write_length,
+    uint8_t *read_data,
+    uint8_t read_length
+) {
+    if ((write_data == 0 && write_length > 0) ||
+        (read_data == 0 && read_length > 0) ||
+        (write_length == 0) ||
+        (read_length == 0)) {
+        return 0;
+    }
+
+    // === START ===
+    if (!I2C_start()) {
+        return 0;
+    }
+
+    // === SLA+W ===
+    TWDR = (address << 1) | 0;
+    TWCR = (1 << TWINT) | (1 << TWEN);
+
+    while (!(TWCR & (1 << TWINT)));
+
+    if ((TWSR & I2C_STATUS_MASK) != I2C_MT_SLA_ACK) {
+        I2C_stop();
+        return 0;
+    }
+
+    // === Write data ===
+    for (uint8_t i = 0; i < write_length; i++) {
+        TWDR = write_data[i];
+        TWCR = (1 << TWINT) | (1 << TWEN);
+
+        while (!(TWCR & (1 << TWINT)));
+
+        if ((TWSR & I2C_STATUS_MASK) != I2C_MT_DATA_ACK) {
+            I2C_stop();
+            return 0;
+        }
+    }
+
+    // === Repeated START ===
+    if (!I2C_start()) {
+        I2C_stop();
+        return 0;
+    }
+
+    // === SLA+R ===
+    TWDR = (address << 1) | 1;
+    TWCR = (1 << TWINT) | (1 << TWEN);
+
+    while (!(TWCR & (1 << TWINT)));
+
+    if ((TWSR & I2C_STATUS_MASK) != I2C_MR_SLA_ACK) {
+        I2C_stop();
+        return 0;
+    }
+
+    // === Read data ===
+    if (!I2C_receive(read_data, read_length)) {
+        I2C_stop();
+        return 0;
+    }
+
+    // === STOP ===
+    I2C_stop();
+
+    return 1;
+}
