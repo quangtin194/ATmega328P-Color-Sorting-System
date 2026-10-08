@@ -58,8 +58,6 @@ void LCD_clear(void) {
 }
 
 void LCD_set_cursor(uint8_t row, uint8_t col) {
-    row--;
-    col--;
     uint8_t address = (row == 0) ? 0x80 : 0xC0;
     address += col;
     LCD_cmd_write_8bit(address);
