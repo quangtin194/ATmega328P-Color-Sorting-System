@@ -10,7 +10,7 @@ ISR(INT1_vect) {
 }
 
 // === User functions ====
-void Button_Init(void) {
+void Button_init(void) {
     DDRC &= 0;
     PORTC |= 0x03;
     DDRD &= 0;
