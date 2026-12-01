@@ -14,14 +14,15 @@ static ColorSensor_status_t write_reg(uint8_t reg, uint8_t value) {
     buf[0] = COLOR_SENSOR_CMD_BYTE | reg;
     buf[1] = value;
 
-    return I2C_write(COLOR_SENSOR_I2C_ADDRESS, buf, 2)
+    return I2C_write(COLOR_SENSOR_I2C_ADDRESS, buf, 2, I2C_TIMEOUT_US)
            ? COLOR_SENSOR_OK : COLOR_SENSOR_ERROR;
 }
 
 static ColorSensor_status_t read_reg(uint8_t reg, uint8_t *value) {
     uint8_t cmd = COLOR_SENSOR_CMD_BYTE | reg;
 
-    return I2C_write_read(COLOR_SENSOR_I2C_ADDRESS, &cmd, 1, value, 1)
+    return I2C_write_read(
+               COLOR_SENSOR_I2C_ADDRESS, &cmd, 1, value, 1, I2C_TIMEOUT_US)
            ? COLOR_SENSOR_OK : COLOR_SENSOR_ERROR;
 }
 
@@ -70,6 +71,8 @@ ColorSensor_status_t ColorSensor_check_id(void) {
 }
 
 ColorSensor_status_t ColorSensor_init(void) {
+    I2C_init();
+
     // Power ON (PON = 0x01)
     if (write_reg(COLOR_SENSOR_ENABLE, PON) != COLOR_SENSOR_OK) {
         return COLOR_SENSOR_ERROR;
@@ -102,11 +105,16 @@ ColorSensor_status_t ColorSensor_read(uint16_t *clear, uint16_t *red, uint16_t *
     uint8_t cmd = COLOR_SENSOR_CMD_AUTO | COLOR_SENSOR_RGBC;   // 0xB4
     uint8_t d[8];
 
+    if ((clear == 0) || (red == 0) || (green == 0) || (blue == 0)) {
+        return COLOR_SENSOR_ERROR;
+    }
+
     if (wait_valid() != COLOR_SENSOR_OK) {
         return COLOR_SENSOR_ERROR;
     }
 
-    if (!I2C_write_read(COLOR_SENSOR_I2C_ADDRESS, &cmd, 1, d, 8)) {
+    if (!I2C_write_read(
+            COLOR_SENSOR_I2C_ADDRESS, &cmd, 1, d, 8, I2C_TIMEOUT_US)) {
         return COLOR_SENSOR_ERROR;
     }
 

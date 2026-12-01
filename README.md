@@ -16,7 +16,24 @@ Bare-metal embedded system for automatic color-based product sorting using **ATm
 | **VS Code** | Code editor | Recommended |
 
 ---
+## 0. Install tool for WSL
+```powershell
+sudo apt update
+```
 
+```powershell
+sudo apt install -y \
+    gcc-avr \
+    avr-libc \
+    binutils-avr \
+    cmake \
+    ninja-build \
+    avrdude \
+    git \
+    build-essential
+
+```
+---
 ## 1. Check Development Environment
 
 Open **PowerShell** and run the following commands.
@@ -88,6 +105,10 @@ From the project root:
 
 ```powershell
 .\build_and_flash.bat
+```
+If using WSL
+```
+./build_and_flash.sh
 ```
 
 The script provides the following options:

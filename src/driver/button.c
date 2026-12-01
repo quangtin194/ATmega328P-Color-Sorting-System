@@ -1,33 +1,35 @@
 #include "driver/button.h"
+#include "hal/gpio.h"
 
 // === ISR functions ====
 ISR(INT0_vect) {
-    
 }
 
 ISR(INT1_vect) {
-    
 }
 
 // === User functions ====
 void Button_init(void) {
-    DDRC &= 0;
-    PORTC |= 0x03;
-    DDRD &= 0;
-    PORTD |= 0x0C;
+    GPIO_init(GPIO_PORT_C, UP_BUTTON, INPUT_PULLUP);
+    GPIO_init(GPIO_PORT_C, DOWN_BUTTON, INPUT_PULLUP);
+    GPIO_init(GPIO_PORT_D, MODE_BUTTON, INPUT_PULLUP);
+    GPIO_init(GPIO_PORT_D, ENTER_STOP_BUTTON, INPUT_PULLUP);
 
-    EIMSK |= (1 << INT0);
-    EICRA = ISC10;        // falling edge triggers interrupt
+    EXTI_init(EXTI_INT0, FALLING);
+    EXTI_init(EXTI_INT1, FALLING);
+    EXTI_disable(EXTI_INT1);
 
-    SREG |= (1 << SREG_I);
+    sei();
 }
 
 void Button_mode_enable(void) {
-    EIMSK |= (1 << INT1);
+    EXTI_enable(EXTI_INT1);
 }
+
 void Button_mode_disable(void) {
-    EIMSK &= ~(1 << INT1);
+    EXTI_disable(EXTI_INT1);
 }
+
 void Button_UorD(void) {
 
 }
