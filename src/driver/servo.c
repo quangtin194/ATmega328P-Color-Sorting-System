@@ -1,4 +1,5 @@
 #include "driver/servo.h"
+#include <avr/io.h>
 
 // === User functions ====
 void Servo_init(void) {

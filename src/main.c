@@ -1,18 +1,11 @@
-#include "config.h"
+#include "app/sorting_app.h"
 
 int main (void) {
     // SETUP
-    Button_init();
-    ColorSensor_init();
-    IR_sensor_init();
-    LCD_init();
-    Motor_init();
-    Servo_init();
-
+    App_init();
     // SUPER LOOP
-    while (1)
-    {
-        /* code */
+    while (1) {
+        App_run();
     }
     
     return 0;
