@@ -2,10 +2,7 @@
 #define __COLOR_SENSOR_H__
 
 // === Lib & defines ===
-#include <avr/io.h>
-#include <util/delay.h>
 #include <stdint.h>
-#include "hal/i2c.h"
 
 #define COLOR_SENSOR_I2C_ADDRESS 0x29  
 

@@ -1,19 +1,21 @@
 #include "driver/lcd.h"
+#include "hal/i2c.h"
+#include <util/delay.h>
 
 // === User Functions ====
 
 static void LCD_cmd_write_4bit(uint8_t cmd) {
     uint8_t i2c_data = (cmd & 0xF0) | (0 << RS) | (0 << RW) | (1 << E);
-    I2C_write(LCD_I2C_ADDRESS, &i2c_data, 1);
+    I2C_write(LCD_I2C_ADDRESS, &i2c_data, 1, I2C_TIMEOUT_US);
     i2c_data &= ~(1 << E);
-    I2C_write(LCD_I2C_ADDRESS, &i2c_data, 1);
+    I2C_write(LCD_I2C_ADDRESS, &i2c_data, 1, I2C_TIMEOUT_US);
 }
 
 static void LCD_data_write_4bit(uint8_t data) {
     uint8_t i2c_data = (data & 0xF0) | (1 << RS) | (0 << RW) | (1 << E);
-    I2C_write(LCD_I2C_ADDRESS, &i2c_data, 1);
+    I2C_write(LCD_I2C_ADDRESS, &i2c_data, 1, I2C_TIMEOUT_US);
     i2c_data &= ~(1 << E);
-    I2C_write(LCD_I2C_ADDRESS, &i2c_data, 1);
+    I2C_write(LCD_I2C_ADDRESS, &i2c_data, 1, I2C_TIMEOUT_US);
 }
 
 static void LCD_cmd_write_8bit(uint8_t cmd) {
@@ -32,7 +34,7 @@ static void LCD_data_write_8bit(uint8_t data) {
 
 void LCD_init(void) {
     I2C_init();
-    I2C_start();
+    I2C_start(I2C_TIMEOUT_US);
 
     _delay_ms(25);
     LCD_cmd_write_4bit(LCD_INIT);
@@ -67,4 +69,12 @@ void LCD_print(const char *str) {
     while (*str) {
         LCD_data_write_8bit(*str++);
     }
+}
+
+void LCD_display_state(const char *state) {
+    // TODO
+}
+
+void LCD_display_prod(uint8_t total_prod, uint8_t red_prod, uint8_t green_prod, uint8_t another_prod) {
+    // TODO
 }

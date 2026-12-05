@@ -6,13 +6,10 @@
                 "${workspaceFolder}/**"
             ],
             "defines": [
-                "_DEBUG",
-                "UNICODE",
-                "_UNICODE"
+                "F_CPU=16000000UL"
             ],
             "cStandard": "gnu23",
             "cppStandard": "gnu++17",
-            "intelliSenseMode": "windows-gcc-x64",
             "compilerPath": "C:\\Users\\Lê Quang Tín\\Downloads\\avr8-gnu-toolchain-win32_x86_64\\bin\\avr-gcc.exe",
             "compilerArgs": [
                 "-mmcu=atmega328p"

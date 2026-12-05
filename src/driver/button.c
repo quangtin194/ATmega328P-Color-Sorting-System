@@ -1,13 +1,6 @@
 #include "driver/button.h"
-
-// === ISR functions ====
-ISR(INT0_vect) {
-    
-}
-
-ISR(INT1_vect) {
-    
-}
+#include <avr/io.h>
+#include <avr/interrupt.h>
 
 // === User functions ====
 void Button_init(void) {
@@ -28,6 +21,6 @@ void Button_mode_enable(void) {
 void Button_mode_disable(void) {
     EIMSK &= ~(1 << INT1);
 }
-void Button_UorD(void) {
+Button_UD_t Button_UorD(void) {
 
 }

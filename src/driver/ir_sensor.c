@@ -1,4 +1,5 @@
 #include "driver/ir_sensor.h"
+#include <avr/io.h>
 
 // === User functions ====
 void IR_sensor_init(void) {
