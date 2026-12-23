@@ -76,19 +76,19 @@ void App_run(void) {
         switch (state)
         {
         case STOP_MODE:
-            LCD_display_state("STOP");
-            LCD_display_prod(total_count, red_count, green_count, another_count);
             Motor_stop();
             Servo_set_angle_A(CLOSE_ANGLE);
             Servo_set_angle_B(CLOSE_ANGLE);
             _delay_ms(SERVO_RETURN_MS);
             Servo_stop();
+            LCD_display_state("STOP");
+            LCD_display_prod(total_count, red_count, green_count, another_count);
             break;
 
         case SELECT_MODE:
-            LCD_display_state("MODE SELECT");
+            LCD_display_state("SELE");
             LCD_set_cursor(1, 0);
-            LCD_print("UP:AUTO DN:MAN");
+            LCD_print("UP:AUTO DN:MANU");
             break;
 
         case AUTO_MODE:
@@ -100,7 +100,7 @@ void App_run(void) {
             is_update = 0;
             is_open_1 = 0;
             is_open_2 = 0;
-            LCD_display_state("MANUAL");
+            LCD_display_state("MANU");
             LCD_display_prod(total_count, red_count, green_count, another_count);
             break;
 
@@ -124,17 +124,17 @@ void App_run(void) {
     case AUTO_MODE:
         if (IR_sensor_detect() == 1) {
             _delay_ms(IR_TO_COLOR_MS);
-            total_count++;
+            if (total_count < MAX_COUNT) total_count++;
             color = ColorSensor_isColor();
             if (color == COLOR_RED) {
-                red_count++;
+                if (red_count < MAX_COUNT) red_count++;
                 Servo_tray_2();
             }
             else if (color == COLOR_GREEN) {
-                green_count++;
+                if (green_count < MAX_COUNT) green_count++;
                 Servo_tray_1();
             }
-            else another_count++;
+            else if (another_count < MAX_COUNT) another_count++;
             LCD_display_prod(total_count, red_count, green_count, another_count);
 
             while (IR_sensor_detect() == 1 && cur_state == AUTO_MODE) {
@@ -156,11 +156,15 @@ void App_run(void) {
 
             if (IR_sensor_detect() == 1) {
                 _delay_ms(IR_TO_COLOR_MS);
-                total_count++;
+                if (total_count < MAX_COUNT) total_count++;
                 color = ColorSensor_isColor();
-                if (color == COLOR_RED)        red_count++;
-                else if (color == COLOR_GREEN) green_count++;
-                else                           another_count++;
+                if (color == COLOR_RED) {
+                    if (red_count < MAX_COUNT) red_count++;
+                }
+                else if (color == COLOR_GREEN) {
+                    if (green_count < MAX_COUNT) green_count++;
+                }
+                else if (another_count < MAX_COUNT) another_count++;
                 LCD_display_prod(total_count, red_count, green_count, another_count);
                 is_update = 1;
 

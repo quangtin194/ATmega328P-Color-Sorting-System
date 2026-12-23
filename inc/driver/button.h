@@ -4,9 +4,9 @@
 // === Lib & defines ===
 #include <avr/io.h>
 
-#define UP_BUTTON PC0
-#define DOWN_BUTTON PC1
-#define MODE_BUTTON PD2
+#define UP_BUTTON         PC0
+#define DOWN_BUTTON       PC1
+#define MODE_BUTTON       PD2
 #define ENTER_STOP_BUTTON PD3
 
 typedef enum {PRESS_UP, PRESS_DOWN, PRESS_NONE} Button_UD_t;

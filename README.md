@@ -1,96 +1,122 @@
-# ATmega328P Color Sorting System
+# Hệ thống phân loại sản phẩm theo màu (ATmega328P)
 
-Bare-metal embedded system for automatic color-based product sorting using **ATmega328P**.
+Firmware bare-metal cho băng tải phân loại sản phẩm theo màu, chạy trên **ATmega328P, thạch anh 16 MHz**.
 
----
-
-## Development Environment
-
-| Tool | Purpose | Required |
-|---|---|:---:|
-| **AVR-GCC** | Compile C code for ATmega328P | Yes |
-| **AVR Binutils** | Generate HEX and check memory usage | Yes |
-| **CMake** | Configure the build system | Yes |
-| **Ninja** | Execute the build | Yes |
-| **AVRDUDE** | Flash firmware to the MCU | Yes |
-| **VS Code** | Code editor | Recommended |
+Cảm biến IR phát hiện vật, TCS34725 đọc màu, hai servo gạt vật vào khay, LCD1602 hiển thị chế độ và số lượng.
 
 ---
 
-## 1. Check Development Environment
+## 1. Sơ đồ chân
 
-Open **PowerShell** and run the following commands.
+| Khối | Chân MCU | Ghi chú |
+|---|---|---|
+| Nút UP | PC0 | Pull-up nội, mức thấp là nhấn |
+| Nút DOWN | PC1 | Pull-up nội, mức thấp là nhấn |
+| Nút MODE | PD2 (INT0) | Cạnh xuống, chỉ bật khi STOP |
+| Nút ENTER/STOP | PD3 (INT1) | Cạnh xuống |
+| Cảm biến IR | PD7 | Mức thấp là có vật |
+| Motor (PWMA, PWMB) | PD5 (OC0B) | Hai motor chung một tín hiệu PWM |
+| Servo A (khay 1, xanh lá) | PB1 (OC1A) | SG90 |
+| Servo B (khay 2, đỏ) | PB2 (OC1B) | SG90 |
+| I2C SDA, SCL | PC4, PC5 | LCD (`0x3F`) và TCS34725 (`0x29`) |
 
-### AVR-GCC
+---
+
+## 2. Cách vận hành
+
+Sau khi cấp nguồn, hệ thống vào chế độ **AUTO**.
+
+| Chế độ | Màn hình | Hoạt động |
+|---|---|---|
+| AUTO | `AUTO` | Phát hiện vật, đọc màu, tự gạt: đỏ vào khay 2 (mở 2 s), xanh lá vào khay 1 (mở 1 s) |
+| MANUAL | `MANU` | Phát hiện và đếm vật, chờ người dùng gạt bằng UP (servo A) hoặc DOWN (servo B), nhấn ENTER để xác nhận |
+| STOP | `STOP` | Dừng băng tải và servo |
+| Chọn chế độ | `SELE` | UP vào AUTO, DOWN vào MANUAL |
+
+Chuyển chế độ:
+
+```text
+AUTO / MANUAL --ENTER--> STOP --MODE--> SELE --UP--> AUTO
+                                             --DOWN--> MANUAL
+```
+
+Trong MANUAL, khi đang có vật chờ xử lý, lần nhấn ENTER đầu tiên là xác nhận, lần tiếp theo mới dừng.
+
+Bố cục LCD:
+
+```text
+AUTO      T:00
+R:00 G:00 A:00
+```
+
+`T` là tổng, `R` đỏ, `G` xanh lá, `A` màu khác. Mỗi bộ đếm dừng ở 99.
+
+---
+
+## 3. Cấu hình
+
+| Thông số | File | Mặc định |
+|---|---|---|
+| `OPEN_ANGLE`, `CLOSE_ANGLE` | `inc/app/sorting_app.h` | 90, 0 |
+| `TIMEOUT_AUTO_A`, `TIMEOUT_AUTO_B` | `inc/app/sorting_app.h` | 1000, 2000 (ms) |
+| `IR_TO_COLOR_MS` | `inc/app/sorting_app.h` | 250 (ms) |
+| `MOTOR_SPEED` (0 đến 255) | `inc/app/sorting_app.h` | 128 |
+| `MAX_COUNT` (tối đa 99 do LCD) | `inc/app/sorting_app.h` | 99 |
+| `GAIN_R`, `GAIN_G`, `GAIN_B` | `inc/driver/color_sensor.h` | 256 (chưa hiệu chỉnh) |
+| `COLOR_RATIO_NUM`, `COLOR_RATIO_DEN` | `inc/driver/color_sensor.h` | 3, 2 |
+| `CLEAR_MIN` | `inc/driver/color_sensor.h` | 100 |
+| `LCD_I2C_ADDRESS` | `inc/driver/lcd.h` | `0x3F` (PCF8574AT), `0x27` nếu là PCF8574T |
+
+### Cân bằng trắng
+
+Đo một lần trên mô hình đã lắp xong:
+
+1. Đặt giấy trắng dưới cảm biến màu.
+2. Đọc R, G, B bằng `ColorSensor_read()`.
+3. Lấy `M` là giá trị lớn nhất trong ba kênh, tính `GAIN_x = 256 * M / x`.
+4. Ghi ba số vào `color_sensor.h`, build và nạp lại.
+
+---
+
+## 4. Môi trường phát triển
+
+| Công cụ | Mục đích |
+|---|---|
+| AVR-GCC, AVR Binutils | Biên dịch, tạo file HEX, xem dung lượng |
+| CMake, Ninja | Cấu hình và build |
+| AVRDUDE | Nạp firmware |
+| VS Code | Soạn code (khuyến nghị, không bắt buộc) |
+
+Kiểm tra đã cài đủ:
 
 ```powershell
 avr-gcc --version
-```
-
-Also check the required AVR utilities:
-
-```powershell
-avr-objcopy --version
-avr-size --version
-```
-
-If the commands return version information, the AVR toolchain is available.
-
-### CMake
-
-```powershell
-cmake --version
-```
-
-### Ninja
-
-```powershell
-ninja --version
-```
-
-### AVRDUDE
-
-```powershell
-avrdude --version
-```
-
-### VS Code
-
-```powershell
-code --version
-```
-
-> VS Code is recommended for development but is not required by the build system.
-
----
-
-## 2. Check All Tools
-
-The following commands can be used to check the entire development environment at once:
-
-```powershell
-avr-gcc --version
 avr-objcopy --version
 avr-size --version
 cmake --version
 ninja --version
 avrdude --version
-code --version
 ```
-
-If all commands return version information, the development environment is ready.
 
 ---
 
-## 3. Build & Flash
+## 5. Build và nạp
 
-From the project root:
+Chạy tại thư mục gốc của project.
+
+Windows:
 
 ```powershell
 .\build_and_flash.bat
 ```
 
-The script provides the following options:
+Linux, macOS:
+
+```bash
+./build_and_flash.sh
+```
+
+Các lựa chọn của `build_and_flash.bat`:
 
 ```text
 [1] UNO R3 - USB Bootloader
@@ -100,73 +126,45 @@ The script provides the following options:
 [0] Exit
 ```
 
-### Build only
+File firmware tạo ra: `build/ATmega328P.hex`.
 
-Select:
-
-```text
-4
-```
-
-The generated firmware will be:
-
-```text
-build/ATmega328P.hex
-```
+Lựa chọn 2 và 3 ghi thêm low fuse `0xFF` (thạch anh ngoài 16 MHz) sau khi nạp. Chỉ dùng khi mạch đã gắn thạch anh, nếu không chip sẽ không phản hồi.
 
 ---
 
-## 4. Project Structure
+## 6. Cấu trúc project
 
 ```text
-ATmega328P-Color-Sorting-System/
-│
 ├── CMakeLists.txt
 ├── build_and_flash.bat
+├── build_and_flash.sh
 ├── README.md
-│
 ├── inc/
-│   ├── hal/
-│   └── drivers/
-│
-├── src/
-│   ├── main.c
-│   ├── hal/
-│   └── drivers/
-│
-└── docs/
+│   ├── app/
+│   ├── driver/
+│   └── hal/
+└── src/
+    ├── main.c
+    ├── app/
+    ├── driver/
+    └── hal/
 ```
 
-### Directory Overview
-
-| Directory | Description |
+| Tầng | Vai trò |
 |---|---|
-| `src/` | Source code |
-| `inc/` | Header files |
-| `src/hal/` | Hardware Abstraction Layer |
-| `inc/hal/` | HAL header files |
-| `src/drivers/` | Hardware module drivers |
-| `inc/drivers/` | Driver header files |
-| `build/` | Generated build files and firmware |
+| `app/` | Máy trạng thái và logic phân loại |
+| `driver/` | Nút nhấn, cảm biến màu, IR, LCD, motor, servo |
+| `hal/` | GPIO, ngắt ngoài, timer, I2C, UART, macro thao tác bit |
 
-> The `build/` directory is generated automatically and should not be committed to Git.
+```text
+Application -> Driver -> HAL -> ATmega328P
+```
+
+Thư mục `build/` được tạo tự động, không commit lên Git.
 
 ---
 
-## 5. Development Approach
+## 7. Giới hạn đã biết
 
-The firmware is developed using a **bare-metal architecture**.
-
-```text
-Application
-     │
-     ▼
- Device Drivers
-     │
-     ▼
-    HAL
-     │
-     ▼
-ATmega328P Hardware
-```
-
+- Khi servo đang gạt, IR không được đọc. Các vật cần cách nhau tối thiểu 20 cm với băng tải không quá 5 cm/s.
+- Cảm biến hoặc LCD mất kết nối thì không có thông báo lỗi.

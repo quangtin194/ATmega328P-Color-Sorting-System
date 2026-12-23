@@ -18,6 +18,7 @@
 #define IR_TO_COLOR_MS  250          // ms
 #define MOTOR_SPEED     128          // duty cycle (%)
 #define SERVO_RETURN_MS 500          // ms
+#define MAX_COUNT       99
 
 // === Variables ===
 typedef enum {
