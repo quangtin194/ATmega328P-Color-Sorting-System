@@ -9,6 +9,7 @@ static void LCD_cmd_write_4bit(uint8_t cmd) {
     uint8_t i2c_data = cmd;
     CLEAR_MASK(i2c_data, 0x0F);
     SET_BIT(i2c_data, BL);
+    I2C_write(LCD_I2C_ADDRESS, &i2c_data, 1, I2C_TIMEOUT_US);
     SET_BIT(i2c_data, E);
     I2C_write(LCD_I2C_ADDRESS, &i2c_data, 1, I2C_TIMEOUT_US);
     CLEAR_BIT(i2c_data, E);
@@ -20,6 +21,7 @@ static void LCD_data_write_4bit(uint8_t data) {
     CLEAR_MASK(i2c_data, 0x0F);
     SET_BIT(i2c_data, RS);
     SET_BIT(i2c_data, BL);
+    I2C_write(LCD_I2C_ADDRESS, &i2c_data, 1, I2C_TIMEOUT_US);
     SET_BIT(i2c_data, E);
     I2C_write(LCD_I2C_ADDRESS, &i2c_data, 1, I2C_TIMEOUT_US);
     CLEAR_BIT(i2c_data, E);
@@ -43,7 +45,7 @@ static void LCD_data_write_8bit(uint8_t data) {
 void LCD_init(void) {
     I2C_init();
 
-    _delay_ms(25);
+    _delay_ms(50);
     LCD_cmd_write_4bit(LCD_INIT);
     _delay_ms(5);
     LCD_cmd_write_4bit(LCD_INIT);
