@@ -30,15 +30,12 @@ static ColorSensor_status_t wait_valid(void) {
     return COLOR_SENSOR_ERROR;
 }
 
-static ColorSensor_color_t classify(uint32_t r, uint32_t g, uint32_t b) {
-    if ((r * COLOR_RATIO_DEN > g * COLOR_RATIO_NUM) && (r * COLOR_RATIO_DEN > b * COLOR_RATIO_NUM)) {
+static ColorSensor_color_t classify(int32_t r, int32_t g, int32_t b) {
+    if (r >= RED_R_MIN && g <= LOW_MAX && b <= LOW_MAX) {
         return COLOR_RED;
     }
-    if ((g * COLOR_RATIO_DEN > r * COLOR_RATIO_NUM) && (g * COLOR_RATIO_DEN > b * COLOR_RATIO_NUM)) {
+    if (r <= LOW_MAX && g >= GREEN_G_MIN && b <= LOW_MAX) {
         return COLOR_GREEN;
-    }
-    if ((b * COLOR_RATIO_DEN > r * COLOR_RATIO_NUM) && (b * COLOR_RATIO_DEN > g * COLOR_RATIO_NUM)) {
-        return COLOR_BLUE;
     }
 
     return COLOR_UNKNOWN;
@@ -99,7 +96,7 @@ ColorSensor_color_t ColorSensor_isColor(void) {
         return COLOR_UNKNOWN;
     }
 
-    return classify((uint32_t)r * GAIN_R / 256,
-                    (uint32_t)g * GAIN_G / 256,
-                    (uint32_t)b * GAIN_B / 256);
+    return classify(((int32_t)r - BLACK_R) * 255 / (WHITE_R - BLACK_R),
+                    ((int32_t)g - BLACK_G) * 255 / (WHITE_G - BLACK_G),
+                    ((int32_t)b - BLACK_B) * 255 / (WHITE_B - BLACK_B));
 }

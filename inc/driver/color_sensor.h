@@ -27,14 +27,19 @@
 #define X4_GAIN          0x01
 #define CLEAR_MIN        100
 
-// --- White balance (256 = 1.0) ---
-#define GAIN_R 256
-#define GAIN_G 256
-#define GAIN_B 256
+// --- Calibration (raw values) ---
+#define BLACK_R 0
+#define BLACK_G 0
+#define BLACK_B 0
 
-// --- Classify: ratio = NUM / DEN ---
-#define COLOR_RATIO_NUM 3
-#define COLOR_RATIO_DEN 2
+#define WHITE_R 1000
+#define WHITE_G 1000
+#define WHITE_B 1000
+
+// --- Color range (0 - 255) ---
+#define RED_R_MIN   180
+#define GREEN_G_MIN 140
+#define LOW_MAX     80
 
 // === Variables ====
 typedef enum {
