@@ -62,19 +62,25 @@ R:00 G:00 A:00
 | `IR_TO_COLOR_MS` | `inc/app/sorting_app.h` | 250 (ms) |
 | `MOTOR_SPEED` (0 đến 255) | `inc/app/sorting_app.h` | 128 |
 | `MAX_COUNT` (tối đa 99 do LCD) | `inc/app/sorting_app.h` | 99 |
-| `GAIN_R`, `GAIN_G`, `GAIN_B` | `inc/driver/color_sensor.h` | 256 (chưa hiệu chỉnh) |
-| `COLOR_RATIO_NUM`, `COLOR_RATIO_DEN` | `inc/driver/color_sensor.h` | 3, 2 |
+| `BLACK_R`, `BLACK_G`, `BLACK_B` | `inc/driver/color_sensor.h` | 0 (chưa hiệu chuẩn) |
+| `WHITE_R`, `WHITE_G`, `WHITE_B` | `inc/driver/color_sensor.h` | 1000 (chưa hiệu chuẩn) |
+| `RED_R_MIN`, `GREEN_G_MIN`, `LOW_MAX` | `inc/driver/color_sensor.h` | 180, 140, 80 |
 | `CLEAR_MIN` | `inc/driver/color_sensor.h` | 100 |
 | `LCD_I2C_ADDRESS` | `inc/driver/lcd.h` | `0x3F` (PCF8574AT), `0x27` nếu là PCF8574T |
 
-### Cân bằng trắng
+### Hiệu chuẩn cảm biến màu
 
-Đo một lần trên mô hình đã lắp xong:
+Đo trên mô hình đã lắp xong, giữ nguyên khoảng cách và hộp che:
 
-1. Đặt giấy trắng dưới cảm biến màu.
-2. Đọc R, G, B bằng `ColorSensor_read()`.
-3. Lấy `M` là giá trị lớn nhất trong ba kênh, tính `GAIN_x = 256 * M / x`.
-4. Ghi ba số vào `color_sensor.h`, build và nạp lại.
+1. Đặt giấy trắng dưới cảm biến, đọc R, G, B bằng `ColorSensor_read()`, ghi vào `WHITE_R`, `WHITE_G`, `WHITE_B`.
+2. Đặt giấy đen mờ, đọc tương tự, ghi vào `BLACK_R`, `BLACK_G`, `BLACK_B`.
+3. Build và nạp lại.
+
+Giá trị mỗi kênh được quy đổi: `(thô - BLACK) * 255 / (WHITE - BLACK)`.
+
+- Đỏ: R >= 180, G và B <= 80.
+- Xanh lá: G >= 140, R và B <= 80.
+- Còn lại: màu khác.
 
 ---
 
