@@ -1,19 +1,29 @@
-#include "config.h"
+// #include "app/sorting_app.h"
 
-int main (void) {
-    // SETUP
-    Button_init();
-    ColorSensor_init();
-    IR_sensor_init();
-    LCD_init();
-    Motor_init();
-    Servo_init();
+// int main (void) {
+//     // SETUP
+//     App_init();
+//     // SUPER LOOP
+//     while (1) {
+//         App_run();
+//     }
+    
+//     return 0;
+// }
 
-    // SUPER LOOP
+#include <avr/io.h>
+#include <util/delay.h>
+
+int main(void)
+{
+    // PB5 output
+    DDRB |= (1 << PB5);
+
     while (1)
     {
-        /* code */
+        PINB = (1 << PB5);
+        _delay_ms(500);
     }
-    
+
     return 0;
 }

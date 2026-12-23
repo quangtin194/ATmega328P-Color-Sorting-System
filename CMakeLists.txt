@@ -37,10 +37,11 @@ set(F_CPU 16000000UL)
 
 add_executable(${PROJECT_NAME}.elf
     src/main.c
-    src/hal/gpio.c
+    src/app/sorting_app.c
     src/hal/i2c.c
-    src/hal/timer.c
     src/hal/uart.c
+    src/hal/gpio.c
+    src/hal/timer.c
     src/driver/button.c
     src/driver/servo.c
     src/driver/mortor.c

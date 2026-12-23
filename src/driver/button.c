@@ -1,12 +1,10 @@
 #include "driver/button.h"
 #include "hal/gpio.h"
+#include <avr/interrupt.h>
+#include <util/delay.h>
 
-// === ISR functions ====
-ISR(INT0_vect) {
-}
-
-ISR(INT1_vect) {
-}
+// === Private defines ===
+#define DEBOUNCE_MS      20
 
 // === User functions ====
 void Button_init(void) {
@@ -17,19 +15,31 @@ void Button_init(void) {
 
     EXTI_init(EXTI_INT0, FALLING);
     EXTI_init(EXTI_INT1, FALLING);
-    EXTI_disable(EXTI_INT1);
+    EXTI_disable(EXTI_INT0);
 
     sei();
 }
 
 void Button_mode_enable(void) {
-    EXTI_enable(EXTI_INT1);
+    EXTI_enable(EXTI_INT0);
 }
 
 void Button_mode_disable(void) {
-    EXTI_disable(EXTI_INT1);
+    EXTI_disable(EXTI_INT0);
 }
 
-void Button_UorD(void) {
-
+Button_UD_t Button_UorD(void) {
+    if (GPIO_read_pin(GPIO_PORT_C, UP_BUTTON) == GPIO_LOW) {
+        _delay_ms(DEBOUNCE_MS);
+        while (GPIO_read_pin(GPIO_PORT_C, UP_BUTTON) == GPIO_LOW);
+        _delay_ms(DEBOUNCE_MS);
+        return PRESS_UP;
+    }
+    if (GPIO_read_pin(GPIO_PORT_C, DOWN_BUTTON) == GPIO_LOW) {
+        _delay_ms(DEBOUNCE_MS);
+        while (GPIO_read_pin(GPIO_PORT_C, DOWN_BUTTON) == GPIO_LOW);
+        _delay_ms(DEBOUNCE_MS);
+        return PRESS_DOWN;
+    }
+    return PRESS_NONE;
 }

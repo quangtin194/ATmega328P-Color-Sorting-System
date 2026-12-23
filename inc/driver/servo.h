@@ -2,7 +2,6 @@
 #define __SERVO_H__
 
 // === Lib & defines ===
-#include <avr/io.h>
 #include <stdint.h>
 
 // === Variables ====

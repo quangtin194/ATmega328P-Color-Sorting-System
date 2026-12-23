@@ -8,6 +8,7 @@
 #define READ_BIT(reg, bit)      (((reg) >> (bit)) & 1U)
 #define WRITE_VALUE(reg, value) (((reg) = (value)))
 #define READ_VALUE(buffer, reg) ((buffer) = (reg))
-#define SET_MASK(reg, mask)     ((reg) |= (mask))  
+#define SET_MASK(reg, mask)     ((reg) |= (mask))
+#define CLEAR_MASK(reg, mask)   ((reg) &= ~(mask))
 
 #endif
