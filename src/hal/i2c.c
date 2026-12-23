@@ -41,6 +41,8 @@ static uint8_t I2C_send(uint8_t byte, uint8_t expected_status, uint16_t timeout_
 
 // === Functions ====
 void I2C_init(void) {
+    SET_BIT(PORTC, PC4);
+    SET_BIT(PORTC, PC5);
     WRITE_VALUE(TWSR, 0x00);                 // Prescaler = 1
     WRITE_VALUE(TWBR, 72);                   // SCL = 100 kHz, F_CPU = 16 MHz
     WRITE_VALUE(TWCR, (1 << TWEN));
