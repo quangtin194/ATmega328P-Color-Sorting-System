@@ -16,7 +16,7 @@
 #define TIMEOUT_AUTO_A  1000         // ms, servo 1 (green)
 #define TIMEOUT_AUTO_B  2000         // ms, servo 2 (red)
 #define IR_TO_COLOR_MS  250          // ms
-#define MOTOR_SPEED     128          // duty cycle (%)
+#define MOTOR_SPEED     25          // duty cycle (%)
 #define SERVO_RETURN_MS 500          // ms
 #define MAX_COUNT       99
 
