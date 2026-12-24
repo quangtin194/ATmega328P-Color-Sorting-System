@@ -37,9 +37,9 @@
 #define WHITE_B 1000
 
 // --- Color range (0 - 255) ---
-#define RED_R_MIN   180
-#define GREEN_G_MIN 140
-#define LOW_MAX     80
+#define RED_R_MIN   130
+#define GREEN_G_MIN 110
+#define LOW_MAX     100
 
 // === Variables ====
 typedef enum {
