@@ -4,16 +4,8 @@
 // === Lib & defines ===
 #include <stdint.h>
 
-typedef enum {
-    TIMER0, 
-    TIMER1, 
-    TIMER2
-} Timer_type_t;
-
-typedef enum {
-    TIMER_CH_A, 
-    TIMER_CH_B
-} Timer_channel_t;
+typedef enum {TIMER0, TIMER1, TIMER2} Timer_type_t;
+typedef enum {TIMER_CH_A, TIMER_CH_B} Timer_channel_t;
 
 // === Functions ====
 // void Timer_delay();

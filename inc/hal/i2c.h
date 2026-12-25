@@ -25,7 +25,7 @@
 void I2C_init(void);
 
 uint8_t I2C_start(uint16_t timeout_us);
-uint8_t I2C_stop(uint16_t timeout_us);
+void I2C_stop(uint16_t timeout_us);
 uint8_t I2C_receive(uint8_t *data, uint8_t length, uint16_t timeout_us);
 
 uint8_t I2C_write(uint8_t address, const uint8_t *data, uint8_t length, uint16_t timeout_us);
