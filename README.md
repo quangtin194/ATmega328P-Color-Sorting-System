@@ -15,10 +15,10 @@ Cảm biến IR phát hiện vật, TCS34725 đọc màu, hai servo gạt vật 
 | Nút MODE | PD2 (INT0) | Cạnh xuống, chỉ bật khi STOP |
 | Nút ENTER/STOP | PD3 (INT1) | Cạnh xuống |
 | Cảm biến IR | PD7 | Mức thấp là có vật |
-| Motor (PWMA, PWMB) | PD5 (OC0B) | Hai motor chung một tín hiệu PWM |
+| Motor (PWMA, PWMB) | PD5 (OC0B) | Mạch có 2 ngõ ra chung tín hiệu PWM, băng tải chỉ dùng 1 motor DC |
 | Servo A (khay 1, xanh lá) | PB1 (OC1A) | SG90 |
 | Servo B (khay 2, đỏ) | PB2 (OC1B) | SG90 |
-| I2C SDA, SCL | PC4, PC5 | LCD (`0x3F`) và TCS34725 (`0x29`) |
+| I2C SDA, SCL | PC4, PC5 | LCD (`0x27`) và TCS34725 (`0x29`) |
 
 ---
 
@@ -28,9 +28,9 @@ Sau khi cấp nguồn, hệ thống vào chế độ **AUTO**.
 
 | Chế độ | Màn hình | Hoạt động |
 |---|---|---|
-| AUTO | `AUTO` | Phát hiện vật, đọc màu, tự gạt: đỏ vào khay 2 (mở 2 s), xanh lá vào khay 1 (mở 1 s) |
-| MANUAL | `MANU` | Phát hiện và đếm vật, chờ người dùng gạt bằng UP (servo A) hoặc DOWN (servo B), nhấn ENTER để xác nhận |
-| STOP | `STOP` | Dừng băng tải và servo |
+| AUTO | `AUTO` | Phát hiện vật, dừng băng tải 1 s để đọc màu, chạy tiếp và tự gạt: đỏ vào khay 2 (mở 3 s), xanh lá vào khay 1 (mở 2 s), màu khác đi thẳng |
+| MANUAL | `MANU` | Phát hiện vật, đọc màu và đếm, rồi chờ người dùng: UP mở/đóng servo A, DOWN mở/đóng servo B, ENTER xác nhận (servo tự đóng) |
+| STOP | `STOP` | Dừng băng tải, đưa servo về vị trí đóng rồi tắt PWM |
 | Chọn chế độ | `SELE` | UP vào AUTO, DOWN vào MANUAL |
 
 Chuyển chế độ:
@@ -57,30 +57,32 @@ R:00 G:00 A:00
 
 | Thông số | File | Mặc định |
 |---|---|---|
-| `OPEN_ANGLE`, `CLOSE_ANGLE` | `inc/app/sorting_app.h` | 90, 0 |
-| `TIMEOUT_AUTO_A`, `TIMEOUT_AUTO_B` | `inc/app/sorting_app.h` | 1000, 2000 (ms) |
-| `IR_TO_COLOR_MS` | `inc/app/sorting_app.h` | 250 (ms) |
-| `MOTOR_SPEED` (0 đến 255) | `inc/app/sorting_app.h` | 128 |
+| `OPEN_ANGLE`, `CLOSE_ANGLE` | `inc/app/sorting_app.h` | 45, 0 |
+| `TIMEOUT_AUTO_A`, `TIMEOUT_AUTO_B` | `inc/app/sorting_app.h` | 2000 (xanh lá), 3000 (đỏ) (ms) |
+| `IR_TO_COLOR_MS` | `inc/app/sorting_app.h` | 1000 (ms) |
+| `MOTOR_SPEED` (0 đến 255) | `inc/app/sorting_app.h` | 25 |
+| `SERVO_RETURN_MS` | `inc/app/sorting_app.h` | 500 (ms) |
 | `MAX_COUNT` (tối đa 99 do LCD) | `inc/app/sorting_app.h` | 99 |
-| `BLACK_R`, `BLACK_G`, `BLACK_B` | `inc/driver/color_sensor.h` | 0 (chưa hiệu chuẩn) |
-| `WHITE_R`, `WHITE_G`, `WHITE_B` | `inc/driver/color_sensor.h` | 1000 (chưa hiệu chuẩn) |
-| `RED_R_MIN`, `GREEN_G_MIN`, `LOW_MAX` | `inc/driver/color_sensor.h` | 180, 140, 80 |
+| `BLACK_R`, `BLACK_G`, `BLACK_B` | `inc/driver/color_sensor.h` | 155, 243, 200 |
+| `WHITE_R`, `WHITE_G`, `WHITE_B` | `inc/driver/color_sensor.h` | 1682, 2391, 2151 |
+| `RED_R_MIN`, `GREEN_G_MIN` | `inc/driver/color_sensor.h` | 59, 22 |
+| `LOW_R_MAX`, `LOW_G_MAX`, `LOW_B_MAX` | `inc/driver/color_sensor.h` | 40, 18, 25 |
 | `CLEAR_MIN` | `inc/driver/color_sensor.h` | 100 |
-| `LCD_I2C_ADDRESS` | `inc/driver/lcd.h` | `0x3F` (PCF8574AT), `0x27` nếu là PCF8574T |
+| `LCD_I2C_ADDRESS` | `inc/driver/lcd.h` | `0x27` (PCF8574T), `0x3F` nếu là PCF8574AT |
 
 ### Hiệu chuẩn cảm biến màu
 
-Đo trên mô hình đã lắp xong, giữ nguyên khoảng cách và hộp che:
+Các giá trị trên phụ thuộc vào khoảng cách và ánh sáng lúc đo. Khi thay đổi mô hình, đo lại với đúng khoảng cách và hộp che sẽ dùng:
 
-1. Đặt giấy trắng dưới cảm biến, đọc R, G, B bằng `ColorSensor_read()`, ghi vào `WHITE_R`, `WHITE_G`, `WHITE_B`.
+1. Đặt giấy trắng dưới cảm biến, đọc R, G, B bằng `ColorSensor_read()` (ví dụ hiển thị tạm lên LCD), ghi vào `WHITE_R`, `WHITE_G`, `WHITE_B`.
 2. Đặt giấy đen mờ, đọc tương tự, ghi vào `BLACK_R`, `BLACK_G`, `BLACK_B`.
-3. Build và nạp lại.
+3. Chỉnh lại ngưỡng màu nếu cần, build và nạp lại.
 
 Giá trị mỗi kênh được quy đổi: `(thô - BLACK) * 255 / (WHITE - BLACK)`.
 
-- Đỏ: R >= 180, G và B <= 80.
-- Xanh lá: G >= 140, R và B <= 80.
-- Còn lại: màu khác.
+- Đỏ: R >= 59, G <= 18, B <= 25.
+- Xanh lá: R <= 40, G >= 22, B <= 25.
+- Còn lại, hoặc kênh Clear (thô) < `CLEAR_MIN` = 100: màu khác.
 
 ---
 
@@ -134,6 +136,8 @@ Các lựa chọn của `build_and_flash.bat`:
 
 File firmware tạo ra: `build/ATmega328P.hex`.
 
+Nạp qua UART dùng lựa chọn 1 (giao thức `arduino`, 115200 baud), yêu cầu chip đã có bootloader tương thích. Firmware không dùng UART khi chạy.
+
 Lựa chọn 2 và 3 ghi thêm low fuse `0xFF` (thạch anh ngoài 16 MHz) sau khi nạp. Chỉ dùng khi mạch đã gắn thạch anh, nếu không chip sẽ không phản hồi.
 
 ---
@@ -160,7 +164,7 @@ Lựa chọn 2 và 3 ghi thêm low fuse `0xFF` (thạch anh ngoài 16 MHz) sau k
 |---|---|
 | `app/` | Máy trạng thái và logic phân loại |
 | `driver/` | Nút nhấn, cảm biến màu, IR, LCD, motor, servo |
-| `hal/` | GPIO, ngắt ngoài, timer, I2C, UART, macro thao tác bit |
+| `hal/` | GPIO, ngắt ngoài, timer, I2C, macro thao tác bit |
 
 ```text
 Application -> Driver -> HAL -> ATmega328P
@@ -172,5 +176,6 @@ Thư mục `build/` được tạo tự động, không commit lên Git.
 
 ## 7. Giới hạn đã biết
 
-- Khi servo đang gạt, IR không được đọc. Các vật cần cách nhau tối thiểu 20 cm với băng tải không quá 5 cm/s.
+- Khi servo đang gạt (AUTO), IR không được đọc trong khi băng tải vẫn chạy tối đa 3 s. Khoảng cách giữa hai vật phải lớn hơn vận tốc băng tải × 3 s (ví dụ 5 cm/s thì hơn 15 cm). Đây là giá trị tính từ code, chưa đo trên mô hình.
+- Trong MANUAL, vật tiếp theo không được nhận cho đến khi vật hiện tại được xác nhận bằng ENTER.
 - Cảm biến hoặc LCD mất kết nối thì không có thông báo lỗi.
