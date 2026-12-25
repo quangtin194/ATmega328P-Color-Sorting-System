@@ -27,17 +27,13 @@ static void LCD_data_write_4bit(uint8_t data) {
 }
 
 static void LCD_cmd_write_8bit(uint8_t cmd) {
-    uint8_t temp = cmd;
-    LCD_cmd_write_4bit(temp);
-    temp *= 16;
-    LCD_cmd_write_4bit(temp);
+    LCD_cmd_write_4bit(cmd);        
+    LCD_cmd_write_4bit(cmd << 4);   
 }
 
 static void LCD_data_write_8bit(uint8_t data) {
-    uint8_t temp = data;
-    LCD_data_write_4bit(temp);
-    temp *= 16;
-    LCD_data_write_4bit(temp);
+    LCD_data_write_4bit(data);        
+    LCD_data_write_4bit(data << 4);   
 }
 
 void LCD_init(void) {

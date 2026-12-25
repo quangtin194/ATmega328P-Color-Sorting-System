@@ -131,7 +131,6 @@ void App_run(void) {
             }
             if (cur_state != AUTO_MODE) break;
             
-            // if (total_count < MAX_COUNT) total_count++;
             color = ColorSensor_isColor();
             if (cur_state != AUTO_MODE) break;
             Motor_start();
