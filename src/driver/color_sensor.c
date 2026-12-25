@@ -31,10 +31,10 @@ static ColorSensor_status_t wait_valid(void) {
 }
 
 static ColorSensor_color_t classify(int32_t r, int32_t g, int32_t b) {
-    if (r >= RED_R_MIN && g <= LOW_MAX && b <= LOW_MAX) {
+    if (r >= RED_R_MIN && g <= LOW_G_MAX && b <= LOW_B_MAX) {
         return COLOR_RED;
     }
-    if (r <= LOW_MAX && g >= GREEN_G_MIN && b <= LOW_MAX) {
+    if (r <= LOW_R_MAX && g >= GREEN_G_MIN && b <= LOW_B_MAX) {
         return COLOR_GREEN;
     }
 

@@ -11,11 +11,11 @@
 #include <util/delay.h>
 #include <avr/interrupt.h>
 
-#define OPEN_ANGLE  90
+#define OPEN_ANGLE  45
 #define CLOSE_ANGLE 0
-#define TIMEOUT_AUTO_A  1000         // ms, servo 1 (green)
-#define TIMEOUT_AUTO_B  2000         // ms, servo 2 (red)
-#define IR_TO_COLOR_MS  250          // ms
+#define TIMEOUT_AUTO_A  2000         // ms, servo 1 (green)
+#define TIMEOUT_AUTO_B  3000         // ms, servo 2 (red)
+#define IR_TO_COLOR_MS  1000          // ms
 #define MOTOR_SPEED     25          // duty cycle (%)
 #define SERVO_RETURN_MS 500          // ms
 #define MAX_COUNT       99
