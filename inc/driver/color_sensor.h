@@ -28,18 +28,20 @@
 #define CLEAR_MIN        100
 
 // --- Calibration (raw values) ---
-#define BLACK_R 0
-#define BLACK_G 0
-#define BLACK_B 0
+#define BLACK_R 155
+#define BLACK_G 243
+#define BLACK_B 200
 
-#define WHITE_R 1000
-#define WHITE_G 1000
-#define WHITE_B 1000
+#define WHITE_R 1682
+#define WHITE_G 2391
+#define WHITE_B 2151
 
 // --- Color range (0 - 255) ---
-#define RED_R_MIN   130
-#define GREEN_G_MIN 110
-#define LOW_MAX     100
+#define RED_R_MIN   59
+#define GREEN_G_MIN 22
+#define LOW_R_MAX   40
+#define LOW_G_MAX   18
+#define LOW_B_MAX   25
 
 // === Variables ====
 typedef enum {

@@ -22,6 +22,7 @@ ISR(ENTER_isr) {
         is_update = 0;
     }
     else if (cur_state == AUTO_MODE || cur_state == MANUAL_MODE) {
+        Motor_stop();
         cur_state = STOP_MODE;
         Button_mode_enable();
     }
@@ -123,9 +124,17 @@ void App_run(void) {
 
     case AUTO_MODE:
         if (IR_sensor_detect() == 1) {
-            _delay_ms(IR_TO_COLOR_MS);
-            if (total_count < MAX_COUNT) total_count++;
+            _delay_ms(30);
+            Motor_stop();
+            for (uint16_t t = 0; t < IR_TO_COLOR_MS && cur_state == AUTO_MODE; t += 10) {
+                _delay_ms(10);
+            }
+            if (cur_state != AUTO_MODE) break;
+            
+            // if (total_count < MAX_COUNT) total_count++;
             color = ColorSensor_isColor();
+            if (cur_state != AUTO_MODE) break;
+            Motor_start();
             if (color == COLOR_RED) {
                 if (red_count < MAX_COUNT) red_count++;
                 Servo_tray_2();
@@ -135,12 +144,14 @@ void App_run(void) {
                 Servo_tray_1();
             }
             else if (another_count < MAX_COUNT) another_count++;
+            if (total_count < MAX_COUNT) total_count++;
             LCD_display_prod(total_count, red_count, green_count, another_count);
-
+            
             while (IR_sensor_detect() == 1 && cur_state == AUTO_MODE) {
                 _delay_ms(10);
             }
         }
+        
         break;
 
     case MANUAL_MODE:
@@ -155,9 +166,15 @@ void App_run(void) {
             }
 
             if (IR_sensor_detect() == 1) {
-                _delay_ms(IR_TO_COLOR_MS);
-                if (total_count < MAX_COUNT) total_count++;
+                _delay_ms(30);
+                Motor_stop();
+                for (uint16_t t = 0; t < IR_TO_COLOR_MS && cur_state == MANUAL_MODE; t += 10) {
+                    _delay_ms(10);
+                }
+                if (cur_state != MANUAL_MODE) break;
+                
                 color = ColorSensor_isColor();
+                if (cur_state != MANUAL_MODE) break;
                 if (color == COLOR_RED) {
                     if (red_count < MAX_COUNT) red_count++;
                 }
@@ -165,8 +182,12 @@ void App_run(void) {
                     if (green_count < MAX_COUNT) green_count++;
                 }
                 else if (another_count < MAX_COUNT) another_count++;
+                if (total_count < MAX_COUNT) total_count++;
+
                 LCD_display_prod(total_count, red_count, green_count, another_count);
                 is_update = 1;
+
+                if (cur_state == MANUAL_MODE) Motor_start();
 
                 while (IR_sensor_detect() == 1 && cur_state == MANUAL_MODE) {
                     _delay_ms(10);

@@ -60,7 +60,7 @@ uint8_t I2C_start(uint16_t timeout_us) {
     return (status == I2C_START) || (status == I2C_REPEATED_START);
 }
 
-void I2C_stop(uint16_t timeout_us) {
+uint8_t I2C_stop(uint16_t timeout_us) {
     WRITE_VALUE(TWCR, (1 << TWINT) | (1 << TWSTO) | (1 << TWEN));
 
     uint16_t n = timeout_us / I2C_POLL_US;
@@ -68,11 +68,13 @@ void I2C_stop(uint16_t timeout_us) {
     while (READ_BIT(TWCR, TWSTO)) {
         if (n == 0) {
             I2C_reset();
-            return;
+            return 0;
         }
         n--;
         _delay_us(I2C_POLL_US);
     }
+
+    return 1;
 }
 
 uint8_t I2C_receive(uint8_t *data, uint8_t length, uint16_t timeout_us) {
@@ -123,7 +125,9 @@ uint8_t I2C_write(uint8_t address, const uint8_t *data, uint8_t length, uint16_t
         }
     }
 
-    I2C_stop(timeout_us);
+    if (!I2C_stop(timeout_us)) {
+        return 0;
+    }
 
     return 1;
 }
@@ -140,7 +144,9 @@ uint8_t I2C_read(uint8_t address, uint8_t *data, uint8_t length, uint16_t timeou
         return 0;
     }
 
-    I2C_stop(timeout_us);
+    if (!I2C_stop(timeout_us)) {
+        return 0;
+    }
 
     return 1;
 }
@@ -181,7 +187,9 @@ uint8_t I2C_write_read(
     }
 
     // === STOP ===
-    I2C_stop(timeout_us);
+    if (!I2C_stop(timeout_us)) {
+        return 0;
+    }
 
     return 1;
 }
