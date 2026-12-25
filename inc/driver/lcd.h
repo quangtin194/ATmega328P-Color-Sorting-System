@@ -11,7 +11,6 @@
 #define RS 0
 #define RW 1
 #define E  2
-#define BL 3
 
 // === Functions ====
 void LCD_init(void);
